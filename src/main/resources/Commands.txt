@@ -1,0 +1,27 @@
+mvn clean package -Dmaven.test.skip=true
+
+docker-compose up -d --build
+
+-------
+
+
+apt-get update
+apt-get install -y iputils-ping
+
+apt-get update && apt-get install -y curl
+
+
+
+-----------------
+cat /etc/onlyoffice/documentserver/local.json
+
+nano /etc/onlyoffice/documentserver/local.json
+
+"request-filtering-agent": {
+  "allowPrivateIPAddress": true,
+  "allowMetaIPAddress": true
+}
+
+Control + o
+enter
+control + X

@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # --- 1. Base de Datos ---
+  mongodb:
+    image: mongo:latest
+    container_name: sgfc-mongo
+    ports:
+      # Mapeamos el puerto 27017 de Docker al 27017 de tu máquina (localhost)
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - sgfc-net
+
+  # --- 2. Servidor de Documentos ---
+  onlyoffice-docs:
+    image: onlyoffice/documentserver:7.5
+    container_name: sgfc-onlyoffice
+    ports:
+      # Mapeamos el puerto 80 de Docker al 8081 de tu máquina (localhost)
+      - "8081:80"
+    environment:
+      - JWT_ENABLED=false
+#      - DOCSERVICE_ALLOW_PRIVATE_IP_ADDRESS=true
+    networks:
+      - sgfc-net
+    depends_on:
+      - sgfc-api
+
+  # --- 3. ¡AÑADIDO DE VUELTA! El Monolito Java ---
+  sgfc-api: # (Lo llamamos 'sgfc-api')
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sgfc-api-container
+    ports:
+      - "8090:8080" # Mapea el 8080 interno al 8090 de tu localhost
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/sgfc_db
+      - APP_BACKEND_URL=http://sgfc-api:8080
+      - ONLYOFFICE_SERVER_URL=http://onlyoffice-docs
+      - APP_STORAGE_PATH=/app/storage
+    networks:
+      - sgfc-net
+    depends_on:
+      - mongodb
+    volumes:
+      - ./storage:/app/storage
+      # Mapea tu archivo local al archivo de config dentro del contenedor
+      - ./onlyoffice-local.json:/etc/onlyoffice/documentserver/local.json
+
+# --- Definición de Red y Volúmenes ---
+networks:
+  sgfc-net:
+    driver: bridge
+
+volumes:
+  mongo-data:
