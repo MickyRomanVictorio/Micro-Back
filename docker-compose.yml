@@ -47,8 +47,6 @@ services:
       - mongodb
     volumes:
       - ./storage:/app/storage
-      # Mapea tu archivo local al archivo de config dentro del contenedor
-      - ./onlyoffice-local.json:/etc/onlyoffice/documentserver/local.json
 
 # --- Definición de Red y Volúmenes ---
 networks:
